@@ -47,7 +47,7 @@
             android:background="@drawable/bg_notif_chip"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:text="30%"
+            android:text="15%"
             android:textColor="@color/notif_text"
             android:textSize="9sp"
             android:textStyle="bold" />
@@ -61,7 +61,7 @@
             android:background="@drawable/bg_notif_chip"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:text="50%"
+            android:text="30%"
             android:textColor="@color/notif_text"
             android:textSize="9sp"
             android:textStyle="bold" />
@@ -75,13 +75,27 @@
             android:background="@drawable/bg_notif_chip"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:text="80%"
+            android:text="50%"
             android:textColor="@color/notif_text"
             android:textSize="9sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/notif_level_4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_notif_chip"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="80%"
+            android:textColor="@color/notif_text"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/notif_level_5"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="2dp"

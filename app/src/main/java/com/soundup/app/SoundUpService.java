@@ -77,7 +77,7 @@ public class SoundUpService extends Service {
             if (key == null) {
                 return;
             }
-            if (Prefs.KEY_ENABLED.equals(key) || Prefs.KEY_LEVEL.equals(key)) {
+            if (Prefs.KEY_ENABLED.equals(key) || Prefs.KEY_PERCENT.equals(key)) {
                 applyState();
                 pushNotification();
             }
@@ -129,11 +129,11 @@ public class SoundUpService extends Service {
 
     private void applyState() {
         boolean enabled = Prefs.isEnabled(this);
-        int level = Prefs.getLevel(this);
-        engine.apply(enabled, level);
-        engineStatus = enabled && level > 0 ? engine.status() : BoostEngine.STATUS_OFF;
+        int percent = Prefs.getPercent(this);
+        engine.apply(enabled, percent);
+        engineStatus = enabled && percent > 0 ? engine.status() : BoostEngine.STATUS_OFF;
         handler.removeCallbacks(watchdog);
-        if (enabled && level > 0) {
+        if (enabled && percent > 0) {
             handler.postDelayed(watchdog, WATCHDOG_MS);
         }
     }
@@ -171,8 +171,8 @@ public class SoundUpService extends Service {
 
     private Notification buildNotification() {
         boolean enabled = Prefs.isEnabled(this);
-        int level = Prefs.getLevel(this);
-        boolean boosting = enabled && level > 0;
+        int percent = Prefs.getPercent(this);
+        boolean boosting = enabled && percent > 0;
         int accent = getColor(R.color.cyan);
 
         RemoteViews content = new RemoteViews(getPackageName(),
@@ -187,16 +187,18 @@ public class SoundUpService extends Service {
         content.setOnClickPendingIntent(R.id.notif_close, closeIntent());
 
         int[] ids = {R.id.notif_level_0, R.id.notif_level_1, R.id.notif_level_2,
-                R.id.notif_level_3, R.id.notif_level_4};
+                R.id.notif_level_3, R.id.notif_level_4, R.id.notif_level_5};
         for (int i = 0; i < ids.length; i++) {
-            boolean selected = i == level;
+            int preset = Prefs.PRESETS[i];
+            boolean selected = preset == percent;
             content.setInt(ids[i], "setBackgroundResource",
                     selected ? R.drawable.bg_notif_chip_selected : R.drawable.bg_notif_chip);
             content.setTextColor(ids[i],
                     selected ? getColor(R.color.on_accent) : getColor(R.color.notif_text));
+            content.setTextViewText(ids[i], preset + "%");
             content.setOnClickPendingIntent(ids[i], broadcast(
                     200 + i, ActionReceiver.ACTION_SET_LEVEL,
-                    Uri.parse("soundup://level/" + i), i));
+                    Uri.parse("soundup://percent/" + preset), preset));
         }
 
         PendingIntent open = PendingIntent.getActivity(
@@ -209,7 +211,7 @@ public class SoundUpService extends Service {
         Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_soundup)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(R.string.notif_gain_above, Prefs.dbLabel(level)))
+                .setContentText(getString(R.string.notif_gain_above, Prefs.dbLabel(percent)))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

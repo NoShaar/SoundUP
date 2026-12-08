@@ -24,20 +24,17 @@ public class ActionReceiver extends BroadcastReceiver {
         switch (intent.getAction()) {
             case ACTION_TOGGLE: {
                 boolean enable = !Prefs.isEnabled(app);
-                if (enable && Prefs.getLevel(app) == 0) {
-                    Prefs.setLevel(app, Prefs.DEFAULT_LEVEL);
+                if (enable && Prefs.getPercent(app) == 0) {
+                    Prefs.setPercent(app, Prefs.DEFAULT_PERCENT);
                 }
                 Prefs.setEnabled(app, enable);
                 break;
             }
             case ACTION_SET_LEVEL: {
-                int level = Prefs.clampLevel(intent.getIntExtra(EXTRA_LEVEL, Prefs.DEFAULT_LEVEL));
-                Prefs.setLevel(app, level);
-                if (level == 0) {
-                    Prefs.setEnabled(app, false);
-                } else {
-                    Prefs.setEnabled(app, true);
-                }
+                int percent = Prefs.clampPercent(
+                        intent.getIntExtra(EXTRA_LEVEL, Prefs.DEFAULT_PERCENT));
+                Prefs.setPercent(app, percent);
+                Prefs.setEnabled(app, percent > 0);
                 break;
             }
             default:

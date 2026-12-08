@@ -13,8 +13,9 @@ app de verdade com um toque no **X**.
 
 ## Recursos
 
-- **Boost real**: até **+6 dB (2× a amplitude)** sobre o áudio original (0 / 30 / 50 / 80 / 100%).
-- **Notificação completa em uma linha**: toggle, X e os cinco níveis ficam
+- **Boost real**: até **+100 dB** no efeito, com **30% = +30 dB** (padrão) e preset de **15% = +15 dB**.
+- **Slider contínuo + presets**: arraste de 0 a 100% ou toque em 0/15/30/50/80/100.
+- **Notificação completa em uma linha**: toggle, X e os seis níveis ficam
   visíveis de uma vez, sem precisar expandir o app nem a bandeja.
 - **Sincronização total**: o que você escolhe no app aparece na notificação e
   vice-versa (mesma fonte de estado).
@@ -38,7 +39,7 @@ app de verdade com um toque no **X**.
 O APK pronto está em:
 
 ```
-dist/SoundUP-1.0.0.apk
+dist/SoundUP-1.0.1.apk
 ```
 
 1. Copie o APK para o celular.
@@ -88,25 +89,25 @@ funciona, mas você perde o controle pela bandeja (o app mostra um aviso).
 `BoostEngine` cria um `LoudnessEnhancer` na **sessão de saída global** (sessão 0)
 e aplica o ganho em milibéis:
 
-| Nível | Aumento de amplitude | Ganho |
-|------:|------:|------:|
-| 0%    | 1.00× | 0 dB (desligado) |
-| 30%   | 1.30× | +2,3 dB |
-| 50%   | 1.50× | +3,5 dB |
-| 80%   | 1.80× | +5,1 dB |
-| 100%  | 2.00× | +6,0 dB |
+| Nível | Ganho no efeito |
+|------:|------:|
+| 0%    | 0 dB (desligado) |
+| 15%   | +15 dB (1500 mB) |
+| 30%   | +30 dB (3000 mB) |
+| 50%   | +50 dB (5000 mB) |
+| 80%   | +80 dB (8000 mB) |
+| 100%  | +100 dB (10000 mB) |
 
-A porcentagem é o **aumento de amplitude sobre o áudio original**: 30% = 1,30×,
-100% = 2,00×. O ganho em dB é `20 × log10(fator)`: 1,30× = +2,28 dB. Não é
-"30% do volume do Android" nem a escala arbitrária do MaxBoost. Como cada
-aparelho tem alto-falante e volume diferentes, o SPL absoluto varia; o **ganho
-relativo** é o mesmo.
+O nível N% pede `N × 100 mB` ao `LoudnessEnhancer` (1% = 1 dB), a mesma escala do
+MaxBoost. No Redmi Note 12 Pro (Android 15), `getTargetGain()` nativo retornou
+**3000 mB = +30 dB** no nível 30%. A porcentagem é uma **escala de controle**, não
+"30% mais alto": 30% = 31,6× a amplitude. O app mostra o dB real; use 15/30% no
+dia a dia e evite 100% (o Android comprime os picos, mas distorce).
 
-Para referência: +6 dB = 2×; +15 dB = 5,62× (462% de aumento); +30 dB = 31,6×.
-O MaxBoost chamava de "30%" um ganho de 3000 mB = +30 dB = 31,6× — uma escala
-enganosa, não 30%. Teste no Redmi: `getTargetGain()` nativo = **228 mB
-(+2,28 dB)** no nível 30%. O efeito comprime picos que passam da faixa de
-amostra; o ganho pedido é o valor relativo aplicado ao sinal.
+Além do `LoudnessEnhancer`, o app replica a cadeia do MaxBoost: `Equalizer` flat
+na sessão 0, `DynamicsProcessing` padrão no Android 8–13 (API 28–33) e um tom
+silencioso para acordar a saída quando não há música. O volume do sistema **não**
+é alterado — use os botões do celular (o MaxBoost tem um slider separado).
 
 Alguns fabricantes bloqueiam efeitos globais para apps de terceiros. Nesses
 aparelhos o SoundUP mostra um aviso e mantém o áudio normal — sem crash. Não é

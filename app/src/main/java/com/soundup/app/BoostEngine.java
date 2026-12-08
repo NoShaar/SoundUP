@@ -1,24 +1,24 @@
 package com.soundup.app;
 
 import android.content.Context;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.audiofx.DynamicsProcessing;
 import android.media.audiofx.Equalizer;
 import android.media.audiofx.LoudnessEnhancer;
+import android.os.Build;
 import android.util.Log;
 
 /**
- * Applies gain on top of the system output mix using Android's native
- * LoudnessEnhancer (audio session 0). A single LoudnessEnhancer is capped at
- * about 1920 mB (~19 dB), so the strongest levels additionally flatten a
- * global Equalizer to add broadband gain.
- *
- * This does not change the device volume: it adds gain to the signal that is
- * already playing. Some devices/vendors block global effects; in that case the
- * engine reports itself as unsupported instead of crashing, and keeps retrying.
+ * MaxBoost-compatible effect chain:
+ *  - LoudnessEnhancer on global session 0, gain = percent * 100 mB (1% = 1 dB)
+ *  - flat Equalizer on session 0
+ *  - default DynamicsProcessing on API 28..33 (skipped on 34+, like MaxBoost)
+ *  - a short silent tone to wake the output path when no music is playing
  */
 final class BoostEngine {
 
     private static final String TAG = "SoundUpBoost";
-    private static final float[] EQ_FRACTION = {0f, 0f, 0f, 0.55f, 1f};
 
     static final int STATUS_OFF = 0;
     static final int STATUS_ACTIVE = 1;
@@ -29,32 +29,36 @@ final class BoostEngine {
 
     private LoudnessEnhancer enhancer;
     private Equalizer equalizer;
+    private DynamicsProcessing dynamics;
     private boolean equalizerFailed;
+    private boolean dynamicsFailed;
     private boolean lastAttemptFailed;
     private int failures;
     private boolean enabled;
-    private int level;
+    private int percent;
     private int appliedGainMb;
+    private boolean wokeAudio;
 
     BoostEngine(Context context) {
         this.context = context.getApplicationContext();
     }
 
-    synchronized void apply(boolean on, int levelIndex) {
-        level = Prefs.clampLevel(levelIndex);
-        boolean requested = Prefs.usesEqualizer(level);
-        enabled = on && Prefs.primaryGain(level) > 0;
+    synchronized void apply(boolean on, int percentValue) {
+        percent = Prefs.clampPercent(percentValue);
+        enabled = on && percent > 0;
 
         if (!enabled) {
             setEnhancerEnabled(false);
             setEqualizerEnabled(false);
+            setDynamicsEnabled(false);
+            wokeAudio = false;
             return;
         }
 
         ensureEnhancer();
         if (enhancer != null) {
             try {
-                setGainSafely(Prefs.primaryGain(level));
+                setGainSafely(Prefs.gainMb(percent));
                 failures = 0;
                 lastAttemptFailed = false;
             } catch (Throwable t) {
@@ -68,19 +72,31 @@ final class BoostEngine {
             lastAttemptFailed = failures >= 2;
         }
 
-        if (requested) {
-            ensureEqualizer();
-            if (equalizer != null) {
+        ensureEqualizer();
+        if (equalizer != null) {
+            try {
+                equalizer.setEnabled(true);
+            } catch (Throwable t) {
+                Log.w(TAG, "Equalizer enable failed", t);
+                releaseEqualizer();
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= 28 && Build.VERSION.SDK_INT < 34) {
+            ensureDynamics();
+            if (dynamics != null) {
                 try {
-                    applyEqualizerGain(EQ_FRACTION[level]);
-                    equalizer.setEnabled(true);
+                    dynamics.setEnabled(true);
                 } catch (Throwable t) {
-                    Log.w(TAG, "Equalizer failed", t);
-                    releaseEqualizer();
+                    Log.w(TAG, "DynamicsProcessing enable failed", t);
+                    releaseDynamics();
                 }
             }
-        } else {
-            setEqualizerEnabled(false);
+        }
+
+        if (!wokeAudio) {
+            wokeAudio = true;
+            wakeAudioPath();
         }
     }
 
@@ -92,25 +108,18 @@ final class BoostEngine {
         ensureEnhancer();
         if (enhancer != null) {
             try {
-                setGainSafely(Prefs.primaryGain(level));
+                setGainSafely(Prefs.gainMb(percent));
                 failures = 0;
                 lastAttemptFailed = false;
             } catch (Throwable t) {
                 releaseEnhancer();
             }
         }
-
-        if (Prefs.usesEqualizer(level)) {
-            ensureEqualizer();
-            if (equalizer != null) {
-                try {
-                    applyEqualizerGain(EQ_FRACTION[level]);
-                    if (!equalizer.getEnabled()) {
-                        equalizer.setEnabled(true);
-                    }
-                } catch (Throwable t) {
-                    releaseEqualizer();
-                }
+        ensureEqualizer();
+        if (equalizer != null) {
+            try {
+                equalizer.setEnabled(true);
+            } catch (Throwable ignored) {
             }
         }
     }
@@ -129,8 +138,8 @@ final class BoostEngine {
         }
     }
 
-    synchronized boolean isUnsupported() {
-        return lastAttemptFailed && enhancer == null;
+    synchronized int getAppliedGainMb() {
+        return appliedGainMb;
     }
 
     private void ensureEnhancer() {
@@ -145,11 +154,32 @@ final class BoostEngine {
         }
     }
 
-    /**
-     * MaxBoost requests level * 100 mB. Some Android builds reject values above
-     * the documented ~1920 mB ceiling, so retry with a safe value instead of
-     * leaving the user without any boost.
-     */
+    private void ensureEqualizer() {
+        if (equalizer != null || equalizerFailed) {
+            return;
+        }
+        try {
+            equalizer = new Equalizer(Integer.MAX_VALUE, 0);
+        } catch (Throwable t) {
+            Log.w(TAG, "Global Equalizer not available", t);
+            equalizer = null;
+            equalizerFailed = true;
+        }
+    }
+
+    private void ensureDynamics() {
+        if (dynamics != null || dynamicsFailed) {
+            return;
+        }
+        try {
+            dynamics = new DynamicsProcessing(Integer.MAX_VALUE, 0, null);
+        } catch (Throwable t) {
+            Log.w(TAG, "Global DynamicsProcessing not available", t);
+            dynamics = null;
+            dynamicsFailed = true;
+        }
+    }
+
     private void setGainSafely(int gainMb) {
         try {
             enhancer.setTargetGain(gainMb);
@@ -164,38 +194,14 @@ final class BoostEngine {
         }
     }
 
-    /** Diagnostic: reads the value the native effect actually holds. */
     private void logNativeGain(int requestedMb) {
         try {
             int nativeMb = (int) enhancer.getTargetGain();
+            appliedGainMb = nativeMb;
             Log.i(TAG, "gain requested=" + requestedMb + " mB; native=" + nativeMb
                     + " mB (" + (nativeMb / 100f) + " dB)");
-            appliedGainMb = nativeMb;
         } catch (Throwable t) {
             Log.i(TAG, "gain requested=" + requestedMb + " mB; native read unavailable: " + t);
-        }
-    }
-
-    private void ensureEqualizer() {
-        if (equalizer != null || equalizerFailed) {
-            return;
-        }
-        try {
-            equalizer = new Equalizer(0, 0);
-        } catch (Throwable t) {
-            Log.w(TAG, "Global Equalizer not available", t);
-            equalizer = null;
-            equalizerFailed = true;
-        }
-    }
-
-    private void applyEqualizerGain(float fraction) {
-        short[] range = equalizer.getBandLevelRange();
-        short max = range[1];
-        short levelMb = (short) Math.round(max * Math.max(0f, Math.min(1f, fraction)));
-        short bands = equalizer.getNumberOfBands();
-        for (short band = 0; band < bands; band++) {
-            equalizer.setBandLevel(band, levelMb);
         }
     }
 
@@ -212,6 +218,15 @@ final class BoostEngine {
         if (equalizer != null) {
             try {
                 equalizer.setEnabled(on);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void setDynamicsEnabled(boolean on) {
+        if (dynamics != null) {
+            try {
+                dynamics.setEnabled(on);
             } catch (Throwable ignored) {
             }
         }
@@ -247,8 +262,52 @@ final class BoostEngine {
         equalizer = null;
     }
 
+    private void releaseDynamics() {
+        if (dynamics == null) {
+            return;
+        }
+        try {
+            dynamics.setEnabled(false);
+        } catch (Throwable ignored) {
+        }
+        try {
+            dynamics.release();
+        } catch (Throwable ignored) {
+        }
+        dynamics = null;
+    }
+
+    private void wakeAudioPath() {
+        new Thread(() -> {
+            MediaPlayer player = null;
+            try {
+                AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+                if (audioManager != null && audioManager.isMusicActive()) {
+                    return;
+                }
+                player = MediaPlayer.create(context, R.raw.tone);
+                if (player == null) {
+                    return;
+                }
+                player.setVolume(0f, 0f);
+                player.start();
+                Thread.sleep(200L);
+            } catch (Throwable t) {
+                Log.w(TAG, "Wake tone failed", t);
+            } finally {
+                if (player != null) {
+                    try {
+                        player.release();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        }, "soundup-wake").start();
+    }
+
     synchronized void release() {
         releaseEnhancer();
         releaseEqualizer();
+        releaseDynamics();
     }
 }

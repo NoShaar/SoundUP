@@ -26,7 +26,7 @@
     <string name="onboard_headline_accent">Sem limites.</string>
     <string name="onboard_sub">Amplie o som do seu Android além do máximo comum e controle tudo direto do painel de notificações.</string>
     <string name="onboard_feature_1_title">Boost real de áudio</string>
-    <string name="onboard_feature_1_sub">Até +6 dB (2× o áudio original), sem valores inventados.</string>
+    <string name="onboard_feature_1_sub">Até +100 dB de ganho no efeito (escala MaxBoost).</string>
     <string name="onboard_feature_2_title">Controle na notificação</string>
     <string name="onboard_feature_2_sub">Ligue, desligue e escolha o nível sem abrir o app.</string>
     <string name="onboard_feature_3_title">Sem anúncios</string>
@@ -41,8 +41,8 @@
     <string name="dash_boost_label">BOOST DE VOLUME</string>
     <string name="dash_dial_off">PAUSADO</string>
     <string name="dash_dial_on">ATIVO</string>
-    <string name="dash_level_title">Aumento sobre o original</string>
-    <string name="dash_level_sub">Percentual de aumento de amplitude sobre o áudio original. 100% = 2× (+6 dB).</string>
+    <string name="dash_level_title">Nível de boost</string>
+    <string name="dash_level_sub">Escala MaxBoost: 30% = +30 dB no efeito. Arraste para qualquer valor.</string>
     <string name="dash_toggle_title">Ativar boost</string>
     <string name="dash_toggle_sub">Aplicado a todo o áudio do dispositivo</string>
     <string name="dash_hint">O controle fica na notificação. Pode fechar o app — o boost continua até você tocar no X.</string>

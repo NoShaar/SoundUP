@@ -35,7 +35,7 @@ public class VolumeDialView extends View {
     private final Paint dbPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcBounds = new RectF();
 
-    private int level = Prefs.DEFAULT_LEVEL;
+    private int percent = Prefs.DEFAULT_PERCENT;
     private boolean boostEnabled;
     private float progress;
     private float shownPercent;
@@ -100,17 +100,17 @@ public class VolumeDialView extends View {
         return value * density;
     }
 
-    public void setLevel(int level, boolean animate) {
-        this.level = Prefs.clampLevel(level);
+    public void setPercent(int percent, boolean animate) {
+        this.percent = Prefs.clampPercent(percent);
         updateDescription();
-        float target = levelFraction(this.level);
+        float target = this.percent / 100f;
         if (!animate) {
             progress = target;
-            textPercent = Prefs.percent(this.level);
+            textPercent = this.percent;
             invalidate();
             return;
         }
-        animateTo(target, Prefs.percent(this.level));
+        animateTo(target, this.percent);
     }
 
     public void setBoostEnabled(boolean enabled, boolean animate) {
@@ -132,15 +132,11 @@ public class VolumeDialView extends View {
         }
     }
 
-    public void setState(int level, boolean enabled) {
-        this.level = Prefs.clampLevel(level);
+    public void setState(int percent, boolean enabled) {
+        this.percent = Prefs.clampPercent(percent);
         this.boostEnabled = enabled;
-        animateTo(levelFraction(this.level), Prefs.percent(this.level));
+        animateTo(this.percent / 100f, this.percent);
         updateDescription();
-    }
-
-    private float levelFraction(int levelIndex) {
-        return Prefs.percent(levelIndex) / 100f;
     }
 
     private void animateTo(float target, int targetPercent) {
@@ -164,7 +160,7 @@ public class VolumeDialView extends View {
     }
 
     private void updateDescription() {
-        String text = getContext().getString(R.string.cd_level, Prefs.percent(level))
+        String text = getContext().getString(R.string.cd_level, percent)
                 + ", " + getContext().getString(boostEnabled
                 ? R.string.cd_toggle_state_on : R.string.cd_toggle_state_off);
         setContentDescription(text);
@@ -268,9 +264,9 @@ public class VolumeDialView extends View {
         canvas.drawText(dialLabel(), cx, cy - Math.min(w, h) * 0.155f, labelPaint);
 
         String db = boostEnabled
-                ? getContext().getString(R.string.dial_gain_above, Prefs.dbLabel(level))
+                ? getContext().getString(R.string.dial_gain_above, Prefs.dbLabel(percent))
                 : getContext().getString(R.string.dial_off);
-        dbPaint.setColor(boostEnabled ? (level == 0 ? muted : success) : 0xFF5C6579);
+        dbPaint.setColor(boostEnabled ? (percent == 0 ? muted : success) : 0xFF5C6579);
         canvas.drawText(db, cx, cy + Math.min(w, h) * 0.215f, dbPaint);
     }
 

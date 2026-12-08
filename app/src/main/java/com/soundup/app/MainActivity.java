@@ -11,6 +11,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +21,7 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +43,7 @@ public class MainActivity extends Activity {
 
     private VolumeDialView dial;
     private LevelSelectorView levelSelector;
+    private SeekBar boostSlider;
     private GlowSwitch boostSwitch;
     private TextView gainBadge;
     private TextView levelValue;
@@ -63,7 +67,9 @@ public class MainActivity extends Activity {
     private boolean dashboardShown;
     private boolean aboutExpanded;
     private boolean autoCheckScheduled;
-    private int lastLevel = -1;
+    private int lastPercent = -1;
+    private final Handler percentHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingPercent;
     private boolean lastEnabled = false;
 
     @Override
@@ -78,7 +84,7 @@ public class MainActivity extends Activity {
         bindViews();
         prefs = Prefs.prefs(this);
         prefListener = (sharedPreferences, key) -> {
-            if (Prefs.KEY_ENABLED.equals(key) || Prefs.KEY_LEVEL.equals(key)) {
+            if (Prefs.KEY_ENABLED.equals(key) || Prefs.KEY_PERCENT.equals(key)) {
                 refreshUi(true);
             }
         };
@@ -126,6 +132,8 @@ public class MainActivity extends Activity {
 
         dial = findViewById(R.id.dial);
         levelSelector = findViewById(R.id.level_selector);
+        boostSlider = findViewById(R.id.boost_slider);
+        boostSlider.setMax(100);
         boostSwitch = findViewById(R.id.boost_switch);
         gainBadge = findViewById(R.id.gain_badge);
         levelValue = findViewById(R.id.level_value);
@@ -150,9 +158,8 @@ public class MainActivity extends Activity {
     private void setupListeners() {
         boostSwitch.setOnCheckedChangeListener(checked -> {
             if (checked) {
-                int level = Prefs.getLevel(this);
-                if (level == 0) {
-                    Prefs.setLevel(this, Prefs.DEFAULT_LEVEL);
+                if (Prefs.getPercent(this) == 0) {
+                    Prefs.setPercent(this, Prefs.DEFAULT_PERCENT);
                 }
                 Prefs.setEnabled(this, true);
                 ensureServiceRunning();
@@ -162,13 +169,33 @@ public class MainActivity extends Activity {
             refreshUi(true);
         });
 
-        levelSelector.setOnLevelSelectedListener(level -> {
-            Prefs.setLevel(this, level);
-            Prefs.setEnabled(this, level > 0);
-            if (level > 0) {
+        levelSelector.setOnLevelSelectedListener(percent -> {
+            Prefs.setPercent(this, percent);
+            Prefs.setEnabled(this, percent > 0);
+            if (percent > 0) {
                 ensureServiceRunning();
             }
             refreshUi(true);
+        });
+
+        boostSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (!fromUser) {
+                    return;
+                }
+                previewPercent(progress);
+                schedulePercentSave(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                savePercent(seekBar.getProgress());
+            }
         });
 
         findViewById(R.id.btn_notifications).setOnClickListener(v -> openNotificationSettings());
@@ -240,8 +267,8 @@ public class MainActivity extends Activity {
     private void activate() {
         Prefs.setOnboarded(this, true);
         Prefs.setEnabled(this, true);
-        if (Prefs.getLevel(this) == 0) {
-            Prefs.setLevel(this, Prefs.DEFAULT_LEVEL);
+        if (Prefs.getPercent(this) == 0) {
+            Prefs.setPercent(this, Prefs.DEFAULT_PERCENT);
         }
         ensureServiceRunning();
         showDashboard(true);
@@ -341,29 +368,70 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void previewPercent(int percent) {
+        int value = Prefs.clampPercent(percent);
+        levelSelector.setPercent(value, false);
+        dial.setPercent(value, false);
+        boolean active = value > 0;
+        if (lastEnabled != active) {
+            dial.setBoostEnabled(active, false);
+            lastEnabled = active;
+        }
+        if (boostSwitch.isChecked() != active) {
+            boostSwitch.setChecked(active, false);
+        }
+        lastPercent = value;
+        gainBadge.setText(Prefs.dbLabel(value));
+        levelValue.setText(value + "%");
+    }
+
+    private void schedulePercentSave(int percent) {
+        if (pendingPercent != null) {
+            percentHandler.removeCallbacks(pendingPercent);
+        }
+        final int value = Prefs.clampPercent(percent);
+        pendingPercent = () -> savePercent(value);
+        percentHandler.postDelayed(pendingPercent, 150);
+    }
+
+    private void savePercent(int percent) {
+        if (pendingPercent != null) {
+            percentHandler.removeCallbacks(pendingPercent);
+            pendingPercent = null;
+        }
+        int value = Prefs.clampPercent(percent);
+        Prefs.setPercent(this, value);
+        Prefs.setEnabled(this, value > 0);
+        if (value > 0) {
+            ensureServiceRunning();
+        }
+        refreshUi(false);
+    }
+
     private void refreshUi(boolean animate) {
         boolean rawEnabled = Prefs.isEnabled(this);
-        int level = Prefs.getLevel(this);
-        boolean active = rawEnabled && level > 0;
+        int percent = Prefs.getPercent(this);
+        boolean active = rawEnabled && percent > 0;
 
         if (boostSwitch.isChecked() != rawEnabled) {
             boostSwitch.setChecked(rawEnabled, animate);
         }
-        if (levelSelector.getLevel() != level) {
-            levelSelector.setLevel(level, animate);
+        if (boostSlider.getProgress() != percent) {
+            boostSlider.setProgress(percent);
         }
+        levelSelector.setPercent(percent, animate);
 
-        if (lastLevel != level) {
-            dial.setLevel(level, animate && dashboardShown);
-            lastLevel = level;
+        if (lastPercent != percent) {
+            dial.setPercent(percent, animate && dashboardShown);
+            lastPercent = percent;
         }
         if (lastEnabled != active) {
             dial.setBoostEnabled(active, animate && dashboardShown);
             lastEnabled = active;
         }
 
-        gainBadge.setText(Prefs.dbLabel(level));
-        levelValue.setText(Prefs.percent(level) + "%");
+        gainBadge.setText(Prefs.dbLabel(percent));
+        levelValue.setText(percent + "%");
 
         statusPill.setBackgroundResource(active
                 ? R.drawable.bg_status_on : R.drawable.bg_status_off);
