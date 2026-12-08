@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#05060B</color>
+    <color name="bg_deep">#030409</color>
+    <color name="surface">#0E1320</color>
+    <color name="surface_high">#151C2C</color>
+    <color name="surface_low">#0A0E18</color>
+    <color name="stroke">#1FFFFFFF</color>
+    <color name="stroke_strong">#33FFFFFF</color>
+
+    <color name="text">#F3F7FF</color>
+    <color name="text_muted">#8D97AE</color>
+    <color name="text_dim">#5C6579</color>
+
+    <color name="cyan">#35E7E3</color>
+    <color name="cyan_dark">#0EA5B7</color>
+    <color name="violet">#8B5CF6</color>
+    <color name="violet_dark">#6D3BF5</color>
+    <color name="success">#2BE6A0</color>
+    <color name="warning">#FFC24B</color>
+    <color name="danger">#FF5D73</color>
+    <color name="on_accent">#04121A</color>
+
+    <color name="notif_card_top">#111827</color>
+    <color name="notif_card_bottom">#080B13</color>
+    <color name="notif_chip">#1AFFFFFF</color>
+    <color name="notif_chip_selected">#35E7E3</color>
+    <color name="notif_text">#F3F7FF</color>
+    <color name="notif_text_muted">#96A0B5</color>
+</resources>

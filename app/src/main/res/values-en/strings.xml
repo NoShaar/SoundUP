@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoundUP</string>
+    <string name="app_tagline">More volume. No limits.</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Volume control</string>
+    <string name="notif_channel_desc">Keeps the boost active and lets you change the level from the notification.</string>
+    <string name="notif_title_format">Boost %1$d%% · %2$s</string>
+    <string name="notif_status_on">ON</string>
+    <string name="notif_status_off">OFF</string>
+    <string name="notif_boost">Boost</string>
+    <string name="notif_gain_above">%1$s above the limit</string>
+    <string name="notif_gain_off">Boost disabled</string>
+    <string name="notif_state_on">ACTIVE</string>
+    <string name="notif_state_off">PAUSED</string>
+    <string name="notif_toggle">Enable or disable the boost</string>
+    <string name="notif_expand">Show options</string>
+    <string name="notif_collapse">Hide options</string>
+    <string name="notif_close">Close SoundUP</string>
+    <string name="notif_level">Level %1$d%%</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_kicker">AUDIO BOOST</string>
+    <string name="onboard_headline_top">More volume.</string>
+    <string name="onboard_headline_accent">No limits.</string>
+    <string name="onboard_sub">Push your Android audio past the usual maximum and control everything right from the notification panel.</string>
+    <string name="onboard_feature_1_title">Real audio boost</string>
+    <string name="onboard_feature_1_sub">Up to +30 dB on top of the system sound.</string>
+    <string name="onboard_feature_2_title">Notification controls</string>
+    <string name="onboard_feature_2_sub">Turn it on, off and pick a level without opening the app.</string>
+    <string name="onboard_feature_3_title">No ads</string>
+    <string name="onboard_feature_3_sub">No ads, no tracking. Internet is used only for updates.</string>
+    <string name="onboard_notice_title">Before you start</string>
+    <string name="onboard_notice_body" formatted="false">SoundUP uses Android\'s native LoudnessEnhancer. High gain can distort the sound — start at 30% and adjust to your ears. Some devices cap the maximum gain for audio safety.</string>
+    <string name="onboard_cta">Turn on SoundUP</string>
+    <string name="onboard_skip">Not now</string>
+    <string name="onboard_footer">NO ADS · NO TRACKING · OPEN SOURCE</string>
+
+    <!-- Dashboard -->
+    <string name="dash_boost_label">VOLUME BOOST</string>
+    <string name="dash_dial_off">PAUSED</string>
+    <string name="dash_dial_on">ACTIVE</string>
+    <string name="dash_level_title">Boost level</string>
+    <string name="dash_level_sub">How much louder the audio gets beyond the device volume.</string>
+    <string name="dash_toggle_title">Enable boost</string>
+    <string name="dash_toggle_sub">Applied to all audio on the device</string>
+    <string name="dash_hint">The controls live in the notification. You can close the app — the boost stays on until you tap the X.</string>
+    <string name="dash_status_title">Running in the background</string>
+    <string name="dash_status_sub_on">Quick controls in the notification shade</string>
+    <string name="dash_status_sub_off">Boost paused — the app is still ready</string>
+    <string name="dash_notif_permission_title">Enable notifications</string>
+    <string name="dash_notif_permission_sub">The notification is how you control the boost while the app is closed.</string>
+    <string name="dash_notif_permission_button">Allow</string>
+    <string name="dash_btn_settings">Notifications</string>
+    <string name="dash_btn_quit">Close</string>
+    <string name="dash_about_title">How it works</string>
+    <string name="dash_about_body">SoundUP applies LoudnessEnhancer, a native Android effect, to the system output. It does not change the device volume: it adds gain to the signal that is already playing.\n\nThe X in the notification stops the service and removes the app from recents. No ads, no data collection: internet is used only to check for updates on GitHub.</string>
+    <string name="dash_about_limit_title">Listen safely</string>
+    <string name="dash_about_limit_body">High gain can distort audio and strain speakers. Raise it slowly and avoid long sessions at maximum.</string>
+    <string name="dash_about_offline">No ads · Internet only for updates · Open source</string>
+    <string name="dash_boost_unsupported">This device did not allow the global boost. Audio keeps playing at the normal system volume.</string>
+    <string name="dash_boost_waiting">Waiting for audio to apply the gain…</string>
+    <string name="dash_boost_active">%1$s gain active</string>
+    <string name="dash_version">v%1$s · no ads · open source</string>
+    <string name="dash_signal">AUDIO SIGNAL</string>
+
+    <!-- Updates -->
+    <string name="update_title">Updates</string>
+    <string name="update_sub">Check for new versions on GitHub</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_msg">Version %1$s is available. Download now?</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_latest">You are already on the latest version.</string>
+    <string name="update_error">Could not check right now. Try again.</string>
+    <string name="update_not_configured">Update repository is not configured yet.</string>
+
+    <!-- Dial -->
+    <string name="dial_label">GAIN</string>
+    <string name="dial_gain_above">%1$s above</string>
+    <string name="dial_off">OFF</string>
+
+    <!-- Toast / dialogs -->
+    <string name="toast_background">SoundUP keeps running in the notification. Tap the X to close it.</string>
+    <string name="toast_notif_off">Notifications are off. Enable them in settings to control the boost.</string>
+    <string name="quit_title">Close SoundUP?</string>
+    <string name="quit_message">The boost and the notification will stop, and the app will leave recents.</string>
+    <string name="quit_yes">Close</string>
+    <string name="quit_no">Cancel</string>
+
+    <!-- Accessibility -->
+    <string name="cd_logo">SoundUP logo</string>
+    <string name="cd_close">Close SoundUP</string>
+    <string name="cd_expand">Show options</string>
+    <string name="cd_collapse">Hide options</string>
+    <string name="cd_info">About SoundUP</string>
+    <string name="cd_level">Boost level: %1$d%%</string>
+    <string name="cd_toggle_state_on">Boost on</string>
+    <string name="cd_toggle_state_off">Boost off</string>
+</resources>

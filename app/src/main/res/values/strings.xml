@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoundUP</string>
+    <string name="app_tagline">Mais volume. Sem limites.</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Controle de volume</string>
+    <string name="notif_channel_desc">Mantém o boost ativo e permite ajustar o nível pela notificação.</string>
+    <string name="notif_title_format">Boost %1$d%% · %2$s</string>
+    <string name="notif_status_on">ATIVO</string>
+    <string name="notif_status_off">OFF</string>
+    <string name="notif_boost">Boost</string>
+    <string name="notif_gain_above">%1$s acima do limite</string>
+    <string name="notif_gain_off">Ganho desativado</string>
+    <string name="notif_state_on">ATIVO</string>
+    <string name="notif_state_off">PAUSADO</string>
+    <string name="notif_toggle">Ativar ou desativar o boost</string>
+    <string name="notif_expand">Expandir opções</string>
+    <string name="notif_collapse">Recolher opções</string>
+    <string name="notif_close">Fechar SoundUP</string>
+    <string name="notif_level">Nível %1$d%%</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_kicker">BOOST DE ÁUDIO</string>
+    <string name="onboard_headline_top">Mais volume.</string>
+    <string name="onboard_headline_accent">Sem limites.</string>
+    <string name="onboard_sub">Amplie o som do seu Android além do máximo comum e controle tudo direto do painel de notificações.</string>
+    <string name="onboard_feature_1_title">Boost real de áudio</string>
+    <string name="onboard_feature_1_sub">Até +30 dB aplicados sobre o som do sistema.</string>
+    <string name="onboard_feature_2_title">Controle na notificação</string>
+    <string name="onboard_feature_2_sub">Ligue, desligue e escolha o nível sem abrir o app.</string>
+    <string name="onboard_feature_3_title">Sem anúncios</string>
+    <string name="onboard_feature_3_sub">Sem anúncios nem rastreamento. A internet é usada apenas para atualizações.</string>
+    <string name="onboard_notice_title">Antes de começar</string>
+    <string name="onboard_notice_body" formatted="false">O SoundUP usa o LoudnessEnhancer nativo do Android. Ganhos altos podem distorcer o som — comece pelo nível 30% e ajuste ao seu ouvido. Alguns aparelhos limitam o ganho máximo por segurança.</string>
+    <string name="onboard_cta">Ativar SoundUP</string>
+    <string name="onboard_skip">Agora não</string>
+    <string name="onboard_footer">SEM ANÚNCIOS · SEM RASTREIO · CÓDIGO ABERTO</string>
+
+    <!-- Dashboard -->
+    <string name="dash_boost_label">BOOST DE VOLUME</string>
+    <string name="dash_dial_off">PAUSADO</string>
+    <string name="dash_dial_on">ATIVO</string>
+    <string name="dash_level_title">Nível de boost</string>
+    <string name="dash_level_sub">Quanto o áudio é amplificado acima do volume do aparelho.</string>
+    <string name="dash_toggle_title">Ativar boost</string>
+    <string name="dash_toggle_sub">Aplicado a todo o áudio do dispositivo</string>
+    <string name="dash_hint">O controle fica na notificação. Pode fechar o app — o boost continua até você tocar no X.</string>
+    <string name="dash_status_title">Rodando em segundo plano</string>
+    <string name="dash_status_sub_on">Controle rápido na bandeja do sistema</string>
+    <string name="dash_status_sub_off">Boost pausado — o app segue disponível</string>
+    <string name="dash_notif_permission_title">Ative as notificações</string>
+    <string name="dash_notif_permission_sub">É pela notificação que você controla o boost com o app fechado.</string>
+    <string name="dash_notif_permission_button">Permitir</string>
+    <string name="dash_btn_settings">Notificações</string>
+    <string name="dash_btn_quit">Encerrar</string>
+    <string name="dash_about_title">Como funciona</string>
+    <string name="dash_about_body">O SoundUP aplica o LoudnessEnhancer, efeito nativo do Android, na saída de áudio do sistema. Ele não troca o volume do aparelho: adiciona ganho ao sinal que já está tocando.\n\nO X da notificação encerra o serviço e remove o app dos recentes. Sem anúncios nem coleta de dados: a internet é usada apenas para verificar atualizações no GitHub.</string>
+    <string name="dash_about_limit_title">Ouça com segurança</string>
+    <string name="dash_about_limit_body">Ganhos altos podem distorcer o áudio e sobrecarregar alto-falantes. Aumente aos poucos e evite uso prolongado no volume máximo.</string>
+    <string name="dash_about_offline">Sem anúncios · Internet só para atualizações · Open source</string>
+    <string name="dash_boost_unsupported">Este aparelho não liberou o boost global. O áudio continua no volume normal do sistema.</string>
+    <string name="dash_boost_waiting">Aguardando áudio para aplicar o ganho…</string>
+    <string name="dash_boost_active">Ganho de %1$s ativo</string>
+    <string name="dash_version">v%1$s · sem anúncios · código aberto</string>
+    <string name="dash_signal">SINAL DE ÁUDIO</string>
+
+    <!-- Updates -->
+    <string name="update_title">Atualizações</string>
+    <string name="update_sub">Verificar novas versões no GitHub</string>
+    <string name="update_checking">Verificando…</string>
+    <string name="update_available_title">Atualização disponível</string>
+    <string name="update_available_msg">Versão %1$s disponível. Baixar agora?</string>
+    <string name="update_download">Baixar</string>
+    <string name="update_later">Depois</string>
+    <string name="update_latest">Você já está na versão mais recente.</string>
+    <string name="update_error">Não foi possível verificar agora. Tente de novo.</string>
+    <string name="update_not_configured">Repositório de atualizações ainda não configurado.</string>
+
+    <!-- Dial -->
+    <string name="dial_label">GANHO</string>
+    <string name="dial_gain_above">%1$s acima</string>
+    <string name="dial_off">OFF</string>
+
+    <!-- Toast / dialogs -->
+    <string name="toast_background">SoundUP continua ativo na notificação. Toque no X para encerrar.</string>
+    <string name="toast_notif_off">Notificações desativadas. Ative nas configurações para controlar o boost.</string>
+    <string name="quit_title">Encerrar SoundUP?</string>
+    <string name="quit_message">O boost e a notificação serão desativados, e o app sairá dos recentes.</string>
+    <string name="quit_yes">Encerrar</string>
+    <string name="quit_no">Cancelar</string>
+
+    <!-- Accessibility -->
+    <string name="cd_logo">Logo do SoundUP</string>
+    <string name="cd_close">Fechar SoundUP</string>
+    <string name="cd_expand">Expandir opções</string>
+    <string name="cd_collapse">Recolher opções</string>
+    <string name="cd_info">Sobre o SoundUP</string>
+    <string name="cd_level">Nível de boost: %1$d%%</string>
+    <string name="cd_toggle_state_on">Boost ativado</string>
+    <string name="cd_toggle_state_off">Boost desativado</string>
+</resources>
