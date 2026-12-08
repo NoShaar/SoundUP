@@ -26,7 +26,7 @@
     <string name="onboard_headline_accent">No limits.</string>
     <string name="onboard_sub">Push your Android audio past the usual maximum and control everything right from the notification panel.</string>
     <string name="onboard_feature_1_title">Real audio boost</string>
-    <string name="onboard_feature_1_sub">Up to +30 dB on top of the system sound.</string>
+    <string name="onboard_feature_1_sub">Up to +100 dB of gain, using the same curve as MaxBoost.</string>
     <string name="onboard_feature_2_title">Notification controls</string>
     <string name="onboard_feature_2_sub">Turn it on, off and pick a level without opening the app.</string>
     <string name="onboard_feature_3_title">No ads</string>

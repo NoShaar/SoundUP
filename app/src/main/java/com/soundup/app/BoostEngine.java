@@ -34,6 +34,7 @@ final class BoostEngine {
     private int failures;
     private boolean enabled;
     private int level;
+    private int appliedGainMb;
 
     BoostEngine(Context context) {
         this.context = context.getApplicationContext();
@@ -53,8 +54,7 @@ final class BoostEngine {
         ensureEnhancer();
         if (enhancer != null) {
             try {
-                enhancer.setTargetGain(Prefs.primaryGain(level));
-                enhancer.setEnabled(true);
+                setGainSafely(Prefs.primaryGain(level));
                 failures = 0;
                 lastAttemptFailed = false;
             } catch (Throwable t) {
@@ -92,10 +92,7 @@ final class BoostEngine {
         ensureEnhancer();
         if (enhancer != null) {
             try {
-                enhancer.setTargetGain(Prefs.primaryGain(level));
-                if (!enhancer.getEnabled()) {
-                    enhancer.setEnabled(true);
-                }
+                setGainSafely(Prefs.primaryGain(level));
                 failures = 0;
                 lastAttemptFailed = false;
             } catch (Throwable t) {
@@ -145,6 +142,37 @@ final class BoostEngine {
         } catch (Throwable t) {
             Log.w(TAG, "Global LoudnessEnhancer not available", t);
             enhancer = null;
+        }
+    }
+
+    /**
+     * MaxBoost requests level * 100 mB. Some Android builds reject values above
+     * the documented ~1920 mB ceiling, so retry with a safe value instead of
+     * leaving the user without any boost.
+     */
+    private void setGainSafely(int gainMb) {
+        try {
+            enhancer.setTargetGain(gainMb);
+            enhancer.setEnabled(true);
+            logNativeGain(gainMb);
+        } catch (Throwable firstFailure) {
+            int safe = Math.min(gainMb, 1920);
+            Log.w(TAG, "Gain " + gainMb + " mB rejected; retrying with " + safe + " mB");
+            enhancer.setTargetGain(safe);
+            enhancer.setEnabled(true);
+            logNativeGain(safe);
+        }
+    }
+
+    /** Diagnostic: reads the value the native effect actually holds. */
+    private void logNativeGain(int requestedMb) {
+        try {
+            int nativeMb = (int) enhancer.getTargetGain();
+            Log.i(TAG, "gain requested=" + requestedMb + " mB; native=" + nativeMb
+                    + " mB (" + (nativeMb / 100f) + " dB)");
+            appliedGainMb = nativeMb;
+        } catch (Throwable t) {
+            Log.i(TAG, "gain requested=" + requestedMb + " mB; native read unavailable: " + t);
         }
     }
 

@@ -26,7 +26,7 @@
     <string name="onboard_headline_accent">Sem limites.</string>
     <string name="onboard_sub">Amplie o som do seu Android além do máximo comum e controle tudo direto do painel de notificações.</string>
     <string name="onboard_feature_1_title">Boost real de áudio</string>
-    <string name="onboard_feature_1_sub">Até +30 dB aplicados sobre o som do sistema.</string>
+    <string name="onboard_feature_1_sub">Até +100 dB de ganho, na mesma curva do MaxBoost.</string>
     <string name="onboard_feature_2_title">Controle na notificação</string>
     <string name="onboard_feature_2_sub">Ligue, desligue e escolha o nível sem abrir o app.</string>
     <string name="onboard_feature_3_title">Sem anúncios</string>

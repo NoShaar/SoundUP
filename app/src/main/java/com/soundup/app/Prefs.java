@@ -22,13 +22,13 @@ public final class Prefs {
     public static final int[] LEVEL_PERCENT = {0, 30, 50, 80, 100};
 
     /**
-     * Primary LoudnessEnhancer gain in millibels. A single instance saturates
-     * around 1920 mB (~19 dB); the top levels add a global Equalizer stage.
+     * Same curve as MaxBoost: boost_level * 100 mB. The Android effect may
+     * clamp very high requests; the app retries with a safe value if rejected.
      */
-    public static final int[] LEVEL_PRIMARY_MB = {0, 1500, 1800, 1900, 1920};
-    public static final boolean[] LEVEL_EQ = {false, false, false, true, true};
+    public static final int[] LEVEL_PRIMARY_MB = {0, 3000, 5000, 8000, 10000};
+    public static final boolean[] LEVEL_EQ = {false, false, false, false, false};
 
-    public static final String[] LEVEL_DB = {"0 dB", "+15 dB", "+18 dB", "+24 dB", "+30 dB"};
+    public static final String[] LEVEL_DB = {"0 dB", "+30 dB", "+50 dB", "+80 dB", "+100 dB"};
 
     private Prefs() {
     }
