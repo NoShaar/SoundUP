@@ -13,7 +13,7 @@ app de verdade com um toque no **X**.
 
 ## Recursos
 
-- **Boost real**: até **+100 dB** de ganho solicitado ao efeito (0 / 30 / 50 / 80 / 100%).
+- **Boost real**: até **+6 dB (2× a amplitude)** sobre o áudio original (0 / 30 / 50 / 80 / 100%).
 - **Notificação completa em uma linha**: toggle, X e os cinco níveis ficam
   visíveis de uma vez, sem precisar expandir o app nem a bandeja.
 - **Sincronização total**: o que você escolhe no app aparece na notificação e
@@ -88,19 +88,25 @@ funciona, mas você perde o controle pela bandeja (o app mostra um aviso).
 `BoostEngine` cria um `LoudnessEnhancer` na **sessão de saída global** (sessão 0)
 e aplica o ganho em milibéis:
 
-| Nível | Ganho solicitado |
-|------:|------:|
-| 0%    | 0 dB (desligado) |
-| 30%   | +30 dB (3000 mB) |
-| 50%   | +50 dB (5000 mB) |
-| 80%   | +80 dB (8000 mB) |
-| 100%  | +100 dB (10000 mB) |
+| Nível | Aumento de amplitude | Ganho |
+|------:|------:|------:|
+| 0%    | 1.00× | 0 dB (desligado) |
+| 30%   | 1.30× | +2,3 dB |
+| 50%   | 1.50× | +3,5 dB |
+| 80%   | 1.80× | +5,1 dB |
+| 100%  | 2.00× | +6,0 dB |
 
-O SoundUP usa a **mesma curva do MaxBoost**: o nível N% pede `N × 100 mB` ao
-`LoudnessEnhancer` na sessão global 0. Teste no Redmi Note 12 Pro (Android 15):
-`getTargetGain()` nativo retornou **3000 mB = +30 dB** no nível 30%. O Android
-comprime os picos que passam da faixa de amostra; o ganho pedido é o valor real
-aplicado ao efeito. O volume do aparelho não é alterado.
+A porcentagem é o **aumento de amplitude sobre o áudio original**: 30% = 1,30×,
+100% = 2,00×. O ganho em dB é `20 × log10(fator)`: 1,30× = +2,28 dB. Não é
+"30% do volume do Android" nem a escala arbitrária do MaxBoost. Como cada
+aparelho tem alto-falante e volume diferentes, o SPL absoluto varia; o **ganho
+relativo** é o mesmo.
+
+Para referência: +6 dB = 2×; +15 dB = 5,62× (462% de aumento); +30 dB = 31,6×.
+O MaxBoost chamava de "30%" um ganho de 3000 mB = +30 dB = 31,6× — uma escala
+enganosa, não 30%. Teste no Redmi: `getTargetGain()` nativo = **228 mB
+(+2,28 dB)** no nível 30%. O efeito comprime picos que passam da faixa de
+amostra; o ganho pedido é o valor relativo aplicado ao sinal.
 
 Alguns fabricantes bloqueiam efeitos globais para apps de terceiros. Nesses
 aparelhos o SoundUP mostra um aviso e mantém o áudio normal — sem crash. Não é
@@ -177,7 +183,7 @@ há algo novo. `dist/` é ignorado no git: o binário vive nas Releases.
 app/src/main/java/com/soundup/app/
 ├── MainActivity.java      onboarding + dashboard, permissões e animações
 ├── SoundUpService.java    foreground service + notificação RemoteViews
-├── BoostEngine.java       LoudnessEnhancer na sessão global (curva MaxBoost)
+├── BoostEngine.java       LoudnessEnhancer na sessão global (ganho relativo)
 ├── ActionReceiver.java    ações da notificação (toggle e nível)
 ├── QuitActivity.java      X: encerra serviço, notificação e remove dos recentes
 ├── UpdateChecker.java     checagem da última release no GitHub

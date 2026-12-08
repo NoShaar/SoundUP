@@ -16,19 +16,20 @@ public final class Prefs {
     public static final String KEY_LEVEL = "level";
     public static final String KEY_ASKED_NOTIF = "asked_notif";
 
-    /** 30% is the default: strong but safer than starting at maximum. */
-    public static final int DEFAULT_LEVEL = 1;
+    /** 100% = 2x the original amplitude (+6.02 dB). */
+    public static final int DEFAULT_LEVEL = 4;
 
     public static final int[] LEVEL_PERCENT = {0, 30, 50, 80, 100};
 
     /**
-     * Same curve as MaxBoost: boost_level * 100 mB. The Android effect may
-     * clamp very high requests; the app retries with a safe value if rejected.
+     * Percent is the amplitude increase over the original signal:
+     * 30% = 1.30x (+2.28 dB), 100% = 2.00x (+6.02 dB).
+     * 100 mB = 1 dB.
      */
-    public static final int[] LEVEL_PRIMARY_MB = {0, 3000, 5000, 8000, 10000};
+    public static final int[] LEVEL_PRIMARY_MB = {0, 228, 352, 511, 602};
     public static final boolean[] LEVEL_EQ = {false, false, false, false, false};
 
-    public static final String[] LEVEL_DB = {"0 dB", "+30 dB", "+50 dB", "+80 dB", "+100 dB"};
+    public static final String[] LEVEL_DB = {"0 dB", "+2.3 dB", "+3.5 dB", "+5.1 dB", "+6.0 dB"};
 
     private Prefs() {
     }
